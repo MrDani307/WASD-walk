@@ -1,77 +1,14 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local LocalPlayer = Players.LocalPlayer
-local Camera = workspace.CurrentCamera
 
 local PlayerModule = LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")
 local Controls = require(PlayerModule):GetControls()
 
-if workspace:FindFirstChild("WASD_Arrow_Model") then workspace.WASD_Arrow_Model:Destroy() end
-
-local model = Instance.new("Model")
-model.Name = "WASD_Arrow_Model"
-model.Parent = workspace
-
-local body = Instance.new("Part")
-body.Material = Enum.Material.Neon
-body.Color = Color3.fromRGB(255, 0, 0)
-body.CanCollide = false
-body.Anchored = true
-body.Size = Vector3.new(2, 0.2, 3)
-body.Parent = model
-
-local nose = Instance.new("WedgePart")
-nose.Material = Enum.Material.Neon
-nose.Color = Color3.fromRGB(255, 0, 0)
-nose.CanCollide = false
-nose.Anchored = true
-nose.Size = Vector3.new(2, 0.2, 2)
-nose.Parent = model
-
-local function setArrowTransparency(val)
-    body.Transparency = val
-    nose.Transparency = val
-end
-
-local function GetWASDDirection(input)
-    if input.Magnitude < 0.2 then return Vector3.new(0,0,0) end
-    local x, z = 0, 0
-    local threshold = 0.3
-    
-    if input.X > threshold then x = 1 elseif input.X < -threshold then x = -1 end
-    if input.Z > threshold then z = 1 elseif input.Z < -threshold then z = -1 end
-    
-    if x ~= 0 or z ~= 0 then
-        local look = Camera.CFrame.LookVector
-        local right = Camera.CFrame.RightVector
-        local forward = Vector3.new(look.X, 0, look.Z).Unit
-        local side = Vector3.new(right.X, 0, right.Z).Unit
-        return (forward * -z + side * x).Unit
-    end
-    return Vector3.new(0,0,0)
-end
-
 RunService.RenderStepped:Connect(function()
-    local character = LocalPlayer.Character
-    local root = character and character:FindFirstChild("HumanoidRootPart")
-    
-    if not root then 
-        setArrowTransparency(1)
-        return 
-    end
-
     local moveVector = Controls:GetMoveVector()
-    local direction = GetWASDDirection(moveVector)
     
-    if direction.Magnitude > 0 then
-        LocalPlayer:Move(direction, false)
-        setArrowTransparency(0.3)
-        local basePos = root.Position + Vector3.new(0, -1.5, 0) + (direction * 5)
-        local mainCFrame = CFrame.lookAt(basePos, basePos + direction)
-        
-        body.CFrame = mainCFrame * CFrame.new(0, 0, 1)
-        nose.CFrame = mainCFrame * CFrame.new(0, 0, -1.5) * CFrame.Angles(0, math.rad(180), 0)
-    else
-        setArrowTransparency(1)
+    if moveVector.Magnitude > 0.01 then
+        LocalPlayer:Move(moveVector.Unit, true)
     end
 end)
